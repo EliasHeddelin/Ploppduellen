@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pluppduellen</title>
+
+<style>
+:root{
+  --bg1:#0b132b;
+  --bg2:#1c2541;
+  --accent:#ffcc00;
+  --accent2:#00d4ff;
+  --text:#e6f1ff;
+}
+
+body{
+  margin:0;
+  font-family:Arial;
+  background: radial-gradient(circle at top,var(--bg2),var(--bg1));
+  color:var(--text);
+  text-align:center;
+}
+
+.container{
+  padding:20px;
+  max-width:900px;
+  margin:auto;
+}
+
+h1{
+  font-size:2.6rem;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+button{
+  padding:14px 18px;
+  margin:8px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  background:var(--accent);
+  font-weight:bold;
+}
+
+button:hover{
+  transform:scale(1.05);
+}
+
+.hidden{display:none;}
+
+#question{
+  margin-top:20px;
+  font-size:22px;
+}
+
+#answer{
+  margin-top:15px;
+  color:var(--accent2);
+}
+
+#timer{
+  margin-top:15px;
+  font-size:24px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="home">
+<h1>Pluppduellen</h1>
+
+<button onclick="openCategory('geografi')">Geografi</button>
+<button onclick="openCategory('sport')">Sport</button>
+<button onclick="openCategory('historia')">Historia</button>
+<button onclick="openCategory('kultur')">Kultur & nöje</button>
+<button onclick="openCategory('natur')">Natur</button>
+<button onclick="openCategory('blandat')">Blandat</button>
+</div>
+
+<div class="container hidden" id="categoryPage">
+
+<h2 id="categoryTitle"></h2>
+
+<button onclick="newQuestion()">Start / Ny fråga</button>
+<button onclick="goHome()">Tillbaka</button>
+
+<div id="timer"></div>
+<div id="question"></div>
+
+<button id="showAnswerBtn" class="hidden" onclick="showAnswer()">Visa rätt svar</button>
+
+<div id="answer"></div>
+</div>
+
+<script>
+
+let currentCategory="";
+let currentAnswer="";
+
+const questions = {
+
+geografi:[
+{q:"Vad är Sveriges huvudstad?",a:"Stockholm"},
+{q:"Vilket land ligger väster om Sverige?",a:"Norge"},
+{q:"Vilken kontinent ligger Sverige i?",a:"Europa"},
+{q:"Vad heter huvudstaden i Norge?",a:"Oslo"},
+{q:"Vilket land har Paris som huvudstad?",a:"Frankrike"},
+{q:"Vilket hav ligger öster om Sverige?",a:"Östersjön"},
+{q:"Vilket land är störst i världen?",a:"Ryssland"},
+{q:"Vilken stad har Big Ben?",a:"London"},
+{q:"Vilket land har Rom som huvudstad?",a:"Italien"},
+{q:"Vilken kontinent är störst?",a:"Asien"},
+{q:"Vilket land ligger söder om Sverige?",a:"Danmark"},
+{q:"Vad heter huvudstaden i Spanien?",a:"Madrid"},
+{q:"Vilket land har Berlin som huvudstad?",a:"Tyskland"},
+{q:"Vilken stad är känd för Eiffeltornet?",a:"Paris"},
+{q:"Nämn ett land som ligger i Afrika",a:"Många rätt"},
+{q:"Vad heter huvudstaden i Finland?",a:"Helsingfors"},
+{q:"Vilken stad är Sveriges tredje största?",a:"Malmö"},
+{q:"Vilket land har Tokyo som huvudstad?",a:"Japan"},
+{q:"Vilken kontinent ligger Brasilien i?",a:"Sydamerika"},
+{q:"Vilken stad är huvudstad i USA?",a:"Washington D.C."}
+],
+
+sport:[
+{q:"Hur många spelare är på planen under en fotbollsmatch?",a:"22"},
+{q:"Vad kallas objektet som åker över nätet i badminton?",a:"Fjäder/Fjäderboll"},
+{q:"Vad använder man i tennis för att skjuta bollen med?",a:"Tennisracket"},
+{q:"Vad har målvakt på händerna?",a:"Handskar"},
+{q:"Hur går startsignalen i löpning inom friidrott?",a:"Redo, set pang!"},
+{q:"Hur många OS-ringare finns?",a:"5"},
+{q:"Vad är en dunk i basket?",a:"När man slår bollen i korgen uppifrån"},
+{q:"Vad är birdie inom golf?",a:"1 slag under par"},
+{q:"Vad kallas spelplan i tennis?",a:"Bana"},
+{q:"Vad kallas det när någon svimmar i boxning?",a:"Knock"},
+{q:"Vad gör man i ett treaton?",a:"Springer, cyklar och simmar"},
+{q:"Hur många perioder finns det i hockey?",a:"3"},
+{q:"Hur många spelare är det i ett basket lag?",a:"5"},
+{q:"Vad kallas det när man springer 4.2 mil?",a:"Maraton"},
+{q:"Vad avgränsar planen i innebandy?",a:"Sarg"},
+{q:"Vad kallas tävling mellan lag?",a:"Match"},
+{q:"Hur lång är en långtävlingsbana i simning?",a:"50 meter"},
+{q:"Hur många kort har en fotbollsdomare på sig?",a:"2"},
+{q:"Nämn en vinteros gren som inte har med skidor att göra?",a:"Konståkning, skeleton m.m."}
+],
+
+historia:[
+{q:"När började andra världskriget?",a:"1939"},
+{q:"När slutade första världskriget?",a:"1918"},
+{q:"Vem var USA:s första president?",a:"George Washington"},
+{q:"Vilket år landade vi på månen?",a:"1969"},
+{q:"Vad hette skeppet som sänkes på sin ljungfruresa?",a:"Vasaskeppet"},
+{q:"När föll Berlinmuren?",a:"1989"},
+{q:"Vilket land hade faraoner?",a:"Egypten"},
+{q:"Vilken epok kom efter bronsåldern?",a:"Järnåldern"},
+{q:"Hur många bomber släpptes mellan länderna under kalla kriget?",a:"0"},
+{q:"Vad hette Hitlers kända bok?",a:"Mein Kampf"},
+{q:"Vem var Napoleon?",a:"Fransk ledare"},
+{q:"Vilket land byggde pyramider?",a:"Egypten"},
+{q:"Vem var första i rymden?",a:"Jurij Gagarin"},
+{q:"Vilket land var först i rymden?",a:"Sovjetunionen"},
+{q:"Vem ledde Frankrike under den franska revolutionen?",a:"Napoleon"},
+{q:"Vilka krigade i inbördeskriget i USA?",a:"Nord mot syd"},
+{q:"Vilket land upptäckte Amerika?",a:"Spanien"},
+{q:"När slutade andra världskriget?",a:"1945"}
+],
+
+kultur:[
+{q:"Vem sjöng Thriller?",a:"Michael Jackson"},
+{q:"Vad är Olof i filmen Frost?",a:"Snögubbe"},
+{q:"Vilket land kommer ABBA från?",a:"Sverige"},
+{q:"Vad kommer Simba ifrån?",a:"Lejonkungen"},
+{q:"Vad är världens kändaste streamingtjänst?",a:"Netflix"},
+{q:"Vem skapade Minecraft?",a:"Markus Persson"},
+{q:"Vem sjunger Shape of You?",a:"Ed Sheeran"},
+{q:"Vad heter Spider-Man?",a:"Peter Parker"},
+{q:"Nämn den kändaste filmen om dinosaurier?",a:"Jurrasic park/world"},
+{q:"Vilken serie kommer Bay Harbor Butcher ifrån?",a:"Dexter Morgan"},
+{q:"Vad kommer Spotify ifrån?",a:"Sverige"},
+{q:"Vem sjunger Blinding Lights?",a:"The Weeknd"},
+{q:"Vem sjunger Bad Romance?",a:"Lady Gaga"},
+{q:"Nämn skådespelaren från mannen i paret från titanic",a:"Leonardo Decaprio"},
+{q:"Vad har Harry Potter i pannan?",a:"Blixt"},
+{q:"Vilken färg har Minioner?",a:"Gul"},
+{q:"Vad kommer Luke Skywalker ifrån?",a:"Star Wars"}
+],
+
+natur:[
+{q:"Vilket landdjur är störst?",a:"Elefant"},
+{q:"Vilket landdjur är snabbast?",a:"Gepard"},
+{q:"Vad är ett annat namn för Jorden?",a:"Tellus"},
+{q:"Vilken planet i solsystemet kan människor kanske flytta till inom kort?",a:"Mars"},
+{q:"Vad andas vi ut?",a:"Co2"},
+{q:"Vad är vattnets beståndsdelar?",a:"H2O"},
+{q:"Vilka djur säger mjau?",a:"Kattdjur"},
+{q:"Hur lång tid tar det för ljuset att ta sig till solen?",a:"Ungefär 8 minuter"},
+{q:"Vilket djur är störst i havet?",a:"Blåval"},
+{q:"Vad är ett ljusår?",a:"Hur långt ljuset färdas på ett år"},
+{q:"Vilket djur bygger damm?",a:"Bäver"},
+{q:"Vilken årstid är kallast?",a:"Vinter"},
+{q:"Vilken kontinent ligger Amazonasregnskog i?",a:"Sydamerika"},
+{q:"Vilken planet är störst i solsystemet?",a:"Jupiter"},
+{q:"Vad ger växter ut i fotosyntes?",a:"Syre"},
+{q:"Vilket djur sover i ide?",a:"Björn"},
+{q:"Vilket hav är störst?",a:"Stilla havet"},
+],
+
+blandat:[
+{q:"Vad är 5x5-3x2?",a:"19"},
+{q:"Hur många dagar på ett år?",a:"365"},
+{q:"Hur många timmar är det på 3 dygn?",a:"72"},
+{q:"Vad är 11x11?",a:"121"},
+{q:"Vad blir blå+gul?",a:"Grön"},
+{q:"Hur många sekunder är det på en timma?",a:"3600"},
+{q:"Hur många månader är de på 4 år?",a:"48"},
+{q:"Hur många ben har spindel?",a:"8"},
+{q:"Vad är motsats varm?",a:"Kall"},
+{q:"Vad är 9x9?",a:"81"},
+{q:"Vad säger hund?",a:"Voff"},
+{q:"Vad är 12/2?",a:"6"},
+{q:"Hur många hjul bil?",a:"4"},
+{q:"Vad är 3x3?",a:"9"},
+{q:"Vad är 121/11?",a:"11"},
+{q:"Vilken månad kommer 5 månader innan Februari",a:"September"}
+]
+
+};
+
+function openCategory(cat){
+currentCategory = cat.toLowerCase();
+document.getElementById("home").classList.add("hidden");
+document.getElementById("categoryPage").classList.remove("hidden");
+document.getElementById("categoryTitle").innerText =
+cat.charAt(0).toUpperCase() + cat.slice(1);
+reset();
+}
+
+function goHome(){
+document.getElementById("home").classList.remove("hidden");
+document.getElementById("categoryPage").classList.add("hidden");
+}
+
+function reset(){
+document.getElementById("question").innerText="";
+document.getElementById("answer").innerText="";
+document.getElementById("showAnswerBtn").classList.add("hidden");
+}
+
+function newQuestion(){
+let time=3;
+reset();
+
+const timerEl=document.getElementById("timer");
+
+const interval=setInterval(()=>{
+timerEl.innerText="Fråga om "+time+"...";
+time--;
+
+if(time<0){
+clearInterval(interval);
+timerEl.innerText="";
+showQuestion();
+}
+},1000);
+}
+
+function showQuestion(){
+const list = questions[currentCategory];
+const item = list[Math.floor(Math.random()*list.length)];
+
+document.getElementById("question").innerText=item.q;
+currentAnswer=item.a;
+
+document.getElementById("showAnswerBtn").classList.remove("hidden");
+}
+
+function showAnswer(){
+document.getElementById("answer").innerText="Rätt svar: "+currentAnswer;
+}
+
+</script>
+
+</body>
+</html>
